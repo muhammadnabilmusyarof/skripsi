@@ -22,9 +22,13 @@ export default function MembersPage() {
       try {
         const data = await apiRequest('/api/families', { method: 'GET' });
         if (!cancelled && Array.isArray(data.members)) {
+          const normalized = data.members.map((m) => ({
+            ...m,
+            family_id: m.family_id ?? family.id,
+          }));
           await db.transaction('rw', db.members, async () => {
             await db.members.clear();
-            await db.members.bulkPut(data.members);
+            await db.members.bulkPut(normalized);
           });
         }
       } catch {

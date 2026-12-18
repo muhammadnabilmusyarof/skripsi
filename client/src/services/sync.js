@@ -177,8 +177,13 @@ export async function syncWithServer() {
         }
 
         if (Array.isArray(pullResult.members) && pullResult.members.length > 0) {
+          const fallbackFamilyId = pullResult.categories?.[0]?.family_id ?? pullResult.transactions?.[0]?.family_id;
+          const normalizedMembers = pullResult.members.map((m) => ({
+            ...m,
+            family_id: m.family_id ?? fallbackFamilyId,
+          }));
           await db.members.clear();
-          await db.members.bulkPut(pullResult.members);
+          await db.members.bulkPut(normalizedMembers);
         }
 
         const pendingOutbox = await db.outbox.toArray();

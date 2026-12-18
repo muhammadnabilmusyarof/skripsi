@@ -22,7 +22,7 @@ async function getUserFamilyData(userId) {
 
   const family = familyRows[0];
   const [members] = await pool.query(
-    `SELECT fm.id, fm.user_id, u.nama, u.email, fm.peran, fm.joined_at
+    `SELECT fm.id, fm.family_id, fm.user_id, u.nama, u.email, fm.peran, fm.joined_at
      FROM family_members fm
      INNER JOIN users u ON u.id = fm.user_id
      WHERE fm.family_id = ?

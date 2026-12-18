@@ -213,7 +213,7 @@ router.get('/pull', async (req, res, next) => {
     }
 
     const [memberRows] = await pool.query(
-      `SELECT fm.id, fm.user_id, u.nama, u.email, fm.peran, fm.joined_at
+      `SELECT fm.id, fm.family_id, fm.user_id, u.nama, u.email, fm.peran, fm.joined_at
        FROM family_members fm
        INNER JOIN users u ON u.id = fm.user_id
        WHERE fm.family_id = ?

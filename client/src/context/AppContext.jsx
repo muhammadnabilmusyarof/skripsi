@@ -85,10 +85,14 @@ export function AppProvider({ children }) {
     try {
       const data = await apiRequest('/api/auth/me', { method: 'GET' });
       persistSession(getStoredToken(), data.user, data.family);
-      if (Array.isArray(data.members) && data.members.length > 0) {
+      if (Array.isArray(data.members) && data.members.length > 0 && data.family?.id) {
+        const normalized = data.members.map((m) => ({
+          ...m,
+          family_id: m.family_id ?? data.family.id,
+        }));
         await db.transaction('rw', db.members, async () => {
           await db.members.clear();
-          await db.members.bulkPut(data.members);
+          await db.members.bulkPut(normalized);
         });
       }
     } catch (error) {
@@ -109,10 +113,14 @@ export function AppProvider({ children }) {
         await clearAllLocalData();
       }
       persistSession(data.token, data.user, data.family);
-      if (Array.isArray(data.members) && data.members.length > 0) {
+      if (Array.isArray(data.members) && data.members.length > 0 && data.family?.id) {
+        const normalized = data.members.map((m) => ({
+          ...m,
+          family_id: m.family_id ?? data.family.id,
+        }));
         await db.transaction('rw', db.members, async () => {
           await db.members.clear();
-          await db.members.bulkPut(data.members);
+          await db.members.bulkPut(normalized);
         });
       }
     },
@@ -122,10 +130,14 @@ export function AppProvider({ children }) {
   const setFamilySession = useCallback(
     async (nextFamily, nextMembers = []) => {
       persistSession(getStoredToken(), user, nextFamily);
-      if (Array.isArray(nextMembers) && nextMembers.length > 0) {
+      if (Array.isArray(nextMembers) && nextMembers.length > 0 && nextFamily?.id) {
+        const normalized = nextMembers.map((m) => ({
+          ...m,
+          family_id: m.family_id ?? nextFamily.id,
+        }));
         await db.transaction('rw', db.members, async () => {
           await db.members.clear();
-          await db.members.bulkPut(nextMembers);
+          await db.members.bulkPut(normalized);
         });
       }
     },
